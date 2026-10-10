@@ -1,0 +1,26 @@
+name: Keep Alive
+
+on:
+  schedule:
+    # 每月1号 UTC 0点执行一次（足够重置60天无活动限制）
+    - cron: '0 0 1 * *'
+  workflow_dispatch:  # 也支持手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create empty commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keep alive $(date -u +%Y-%m-%d)"
+          git push
